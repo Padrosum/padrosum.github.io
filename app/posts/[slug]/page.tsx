@@ -15,7 +15,7 @@ export async function generateMetadata({
   const post = getPostBySlug((await params).slug);
   if (!post) return {};
   return {
-    title: `${post.title} — Alihan Padros Karakuş`,
+    title: `${post.title}: Padrosum`,
     description: excerpt(post),
   };
 }
@@ -35,20 +35,10 @@ export default async function PostPage({
     <>
       <article className="fade-up mt-14">
         <header className="mb-10">
-          <h1 className="font-bold leading-[1.15] tracking-tight text-4xl text-text text-balance sm:text-[2.75rem]">
-            {post.title}
-          </h1>
-          <div className="mt-4 flex flex-wrap items-center gap-x-3 font-mono text-[0.72rem] text-faint">
-            <time>{formatDate(post.date)}</time>
-            <span aria-hidden>·</span>
-            <span>{post.readingMinutes} dk okuma</span>
-            {post.type && (
-              <>
-                <span aria-hidden>·</span>
-                <span>{post.type}</span>
-              </>
-            )}
-          </div>
+          <p className="kicker">
+            {formatDate(post.date)}, {post.readingMinutes} dakikalık okuma{post.type ? `, ${post.type}` : ""}
+          </p>
+          <h1 className="display text-balance text-[clamp(2.2rem,6vw,3.4rem)] text-text">{post.title}</h1>
         </header>
 
         <div
@@ -60,7 +50,7 @@ export default async function PostPage({
       <nav className="mt-16">
         <Link
           href="/"
-          className="text-accent underline decoration-faint underline-offset-4 hover:decoration-accent"
+          className="pill"
         >
           ← Tüm yazılar
         </Link>
