@@ -25,20 +25,26 @@ export default async function PostPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const post = getPostBySlug((await params).slug);
+  const slug = (await params).slug;
+  const post = getPostBySlug(slug);
   if (!post) notFound();
 
+  const posts = getAllPosts();
+  const postIndex = posts.findIndex((item) => item.slug === slug);
+  const newer = postIndex > 0 ? posts[postIndex - 1] : undefined;
+  const older = postIndex >= 0 ? posts[postIndex + 1] : undefined;
   const html = await renderMarkdown(post.content);
   const isPoem = post.type === "şiir";
 
   return (
-    <>
-      <article className="fade-up mt-14">
-        <header className="mb-10">
+    <main className="post-page">
+      <article className="post-article fade-up">
+        <Link href="/" className="pill back-pill">← Tüm yazılar</Link>
+        <header className="post-header">
           <p className="kicker">
-            {formatDate(post.date)}, {post.readingMinutes} dakikalık okuma{post.type ? `, ${post.type}` : ""}
+            {formatDate(post.date)} · {post.readingMinutes} dakikalık okuma{post.type ? ` · ${post.type}` : ""}
           </p>
-          <h1 className="display text-balance text-[clamp(2.2rem,6vw,3.4rem)] text-text">{post.title}</h1>
+          <h1 className="display post-title">{post.title}</h1>
         </header>
 
         <div
@@ -47,14 +53,25 @@ export default async function PostPage({
         />
       </article>
 
-      <nav className="mt-16">
-        <Link
-          href="/"
-          className="pill"
-        >
-          ← Tüm yazılar
-        </Link>
+      <nav className="post-neighbours" aria-label="Arşivde gezin">
+        {newer ? (
+          <Link href={`/posts/${newer.slug}/`} className="post-neighbour group">
+            <span className="post-direction mono">← Daha yeni</span>
+            <strong>{newer.title}</strong>
+          </Link>
+        ) : <span aria-hidden="true" />}
+        {older ? (
+          <Link href={`/posts/${older.slug}/`} className="post-neighbour next group">
+            <span className="post-direction mono">Daha eski →</span>
+            <strong>{older.title}</strong>
+          </Link>
+        ) : (
+          <Link href="/" className="post-neighbour next group">
+            <span className="post-direction mono">Arşiv →</span>
+            <strong>Tüm yazılara dön</strong>
+          </Link>
+        )}
       </nav>
-    </>
+    </main>
   );
 }
